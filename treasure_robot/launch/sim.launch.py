@@ -1,6 +1,7 @@
 """Bring up the treasure robot in Gazebo and start its ros2_control stack."""
 
 import os
+import socket
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
@@ -8,10 +9,14 @@ from launch.actions import (
     DeclareLaunchArgument,
     IncludeLaunchDescription,
     RegisterEventHandler,
+    LogInfo,
     SetEnvironmentVariable,
 )
 from launch.event_handlers import OnProcessExit
-from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.launch_description_sources import (
+    AnyLaunchDescriptionSource,
+    PythonLaunchDescriptionSource,
+)
 from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
@@ -23,7 +28,6 @@ def generate_launch_description():
     urdf_file = os.path.join(pkg_share, 'urdf', 'treasure_car_linkforge.urdf')
     world_file = os.path.join(pkg_share, 'world', 'treasure_robot_world.sdf')
     controllers_file = os.path.join(pkg_share, 'config', 'controllers.yaml')
-    rviz_file = os.path.join(pkg_share, 'rviz', 'treasure_car.rviz')
 
     robot_description = Command(['cat ', urdf_file])
     # ros_gz_sim captures these values when building its launch description.
@@ -128,12 +132,31 @@ def generate_launch_description():
         parameters=[{'use_sim_time': True}],
     )
 
-    rviz = Node(
-        package='rviz2',
-        executable='rviz2',
-        arguments=['-d', rviz_file],
-        output='screen',
-    )
+    def foxglove_bridge_port_in_use() -> bool:
+        """Return True when an existing Foxglove Bridge is already listening."""
+        try:
+            with socket.create_connection(('127.0.0.1', 8765), timeout=0.5):
+                return True
+        except OSError:
+            return False
+
+    bridge_actions = []
+    if foxglove_bridge_port_in_use():
+        bridge_actions.append(
+            LogInfo(msg='Foxglove Bridge 已运行，复用现有 8765')
+        )
+    else:
+        bridge_actions.append(
+            IncludeLaunchDescription(
+                AnyLaunchDescriptionSource(
+                    os.path.join(
+                        get_package_share_directory('foxglove_bridge'),
+                        'launch',
+                        'foxglove_bridge_launch.xml',
+                    )
+                ),
+            )
+        )
 
     return LaunchDescription([
         DeclareLaunchArgument('use_sim_time', default_value='true'),
@@ -170,5 +193,5 @@ def generate_launch_description():
         camera_bridge,
         scan_bridge,
         cmd_vel_odom_relay,
-        rviz,
+        *bridge_actions,
     ])

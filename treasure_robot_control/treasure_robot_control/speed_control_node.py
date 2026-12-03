@@ -11,7 +11,7 @@ class SpeedControlNode(Node):
 
         self.v_sub=self.create_subscription(Float32,'/line_follow/v_speed',self.v_callback,10)
         self.w_sub=self.create_subscription(Float32,'/line_follow/w_speed',self.w_callback,10)
-        self.scan_w_sub=self.create_subscription(Float32,'/scan/w_speed',self.scan_w_callback,10)
+        self.scan_w_sub=self.create_subscription(Float32,'/ld06/w_speed',self.scan_w_callback,10)
 
         self.v=0.0
         self.w=0.0
@@ -35,7 +35,7 @@ class SpeedControlNode(Node):
 
     def control_callback(self):
         msg=Twist()
-        self.w=self.line_follow_w+self.scan_w
+        self.w=self.line_follow_w+0*self.scan_w
         if self.w>0.8:
             self.w=0.8
         elif self.w<-0.8:

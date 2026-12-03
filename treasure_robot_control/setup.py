@@ -11,7 +11,7 @@ setup(
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
         ('share/' + package_name + '/launch',
-            ['launch/follow.launch.py']),
+            ['launch/follow.launch.py', 'launch/xbox.launch.py']),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -27,6 +27,7 @@ setup(
     entry_points={
         'console_scripts': [
             'speed_control_node = treasure_robot_control.speed_control_node:main',
+            'xbox_node = treasure_robot_control.xbox_node:main',
         ],
     },
 )

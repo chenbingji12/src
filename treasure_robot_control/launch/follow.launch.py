@@ -11,6 +11,12 @@ def generate_launch_description():
         output='screen',
     )
 
+    scan_node = Node(
+        package='treasure_robot_sensor',
+        executable='scan_node',
+        output='screen',
+    )
+
     speed_control_node = Node(
         package='treasure_robot_control',
         executable='speed_control_node',
@@ -19,5 +25,6 @@ def generate_launch_description():
 
     return LaunchDescription([
         line_follow_node,
+        scan_node,
         speed_control_node,
     ])
