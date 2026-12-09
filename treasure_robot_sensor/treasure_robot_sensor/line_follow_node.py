@@ -6,6 +6,7 @@ from std_msgs.msg import Float32
 import numpy as np
 import cv2
 import time
+from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 
 class LineFollowNode(Node):
     def __init__(self):
@@ -13,15 +14,21 @@ class LineFollowNode(Node):
 
         self.bridge = CvBridge()
 
-        self.image_sub = self.create_subscription(Image, '/camera/image_raw', self.image_callback, 10)
+        qos = QoSProfile(
+            history=HistoryPolicy.KEEP_LAST,
+            depth=1,
+            reliability=ReliabilityPolicy.BEST_EFFORT,
+        )
+
+        self.image_sub = self.create_subscription(Image, '/camera/image_raw', self.image_callback, qos)
 
         #向speed_control_node发布速度topic
         self.publish_v_speed = self.create_publisher(Float32, '/line_follow/v_speed', 10)
         self.publish_w_speed = self.create_publisher(Float32, '/line_follow/w_speed', 10)
 
         #发布调试图像topic
-        self.publish_debug_image = self.create_publisher(Image, '/debug_image', 10)
-        self.publish_debug_image_2 = self.create_publisher(Image, '/debug_image_2', 10)
+        self.publish_debug_image = self.create_publisher(Image, '/debug_image', qos)
+        self.publish_debug_image_2 = self.create_publisher(Image, '/debug_image_2', qos)
 
         self.fps=0.0
         self.start_time=time.time()
@@ -62,6 +69,7 @@ class LineFollowNode(Node):
         self.mask_white = cv2.morphologyEx(self.mask_white, cv2.MORPH_OPEN, open_kernel)
         self.mask_white = cv2.morphologyEx(self.mask_white, cv2.MORPH_CLOSE, close_kernel)
 
+        #发布经处理的二值图像
         debug_image_2 = self.mask_white
         debug_image_2 = self.bridge.cv2_to_imgmsg(debug_image_2, 'mono8')
         debug_image_2.header=msg.header

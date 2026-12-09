@@ -1,5 +1,6 @@
 """Bring up the treasure robot in Gazebo and start its ros2_control stack."""
 
+import json
 import os
 import socket
 
@@ -7,6 +8,7 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (
     DeclareLaunchArgument,
+    GroupAction,
     IncludeLaunchDescription,
     RegisterEventHandler,
     LogInfo,
@@ -18,7 +20,7 @@ from launch.launch_description_sources import (
     PythonLaunchDescriptionSource,
 )
 from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
-from launch_ros.actions import Node
+from launch_ros.actions import Node, SetParameter
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
 
@@ -115,6 +117,7 @@ def generate_launch_description():
             '/camera/image_raw@sensor_msgs/msg/Image@gz.msgs.Image',
             '/camera/camera_info@sensor_msgs/msg/CameraInfo@gz.msgs.CameraInfo',
         ],
+        parameters=[{'qos_overrides./camera/image_raw.publisher.reliability': 'best_effort'}],
         output='screen',
     )
 
@@ -147,15 +150,25 @@ def generate_launch_description():
         )
     else:
         bridge_actions.append(
-            IncludeLaunchDescription(
-                AnyLaunchDescriptionSource(
-                    os.path.join(
-                        get_package_share_directory('foxglove_bridge'),
-                        'launch',
-                        'foxglove_bridge_launch.xml',
-                    )
+            GroupAction([
+                SetParameter(
+                    name='best_effort_qos_topic_whitelist',
+                    # SetParameter forwards a CLI override, which needs a YAML string array.
+                    value=ParameterValue(
+                        json.dumps([r'^/camera/image_raw$', r'^/debug_image(_[23])?$']),
+                        value_type=str,
+                    ),
                 ),
-            )
+                IncludeLaunchDescription(
+                    AnyLaunchDescriptionSource(
+                        os.path.join(
+                            get_package_share_directory('foxglove_bridge'),
+                            'launch',
+                            'foxglove_bridge_launch.xml',
+                        )
+                    ),
+                ),
+            ])
         )
 
     return LaunchDescription([

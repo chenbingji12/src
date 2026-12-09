@@ -26,6 +26,7 @@ setup(
         'console_scripts': [
             'line_follow_node = treasure_robot_sensor.line_follow_node:main',
             'scan_node = treasure_robot_sensor.scan_node:main',
+            'detect_junction_node = treasure_robot_sensor.detect_junction_node:main',
         ],
     },
 )
