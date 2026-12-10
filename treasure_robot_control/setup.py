@@ -26,7 +26,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'speed_control_node = treasure_robot_control.speed_control_node:main',
+            'behavior_tree_node = treasure_robot_control.behavior_tree_node:main',
             'xbox_node = treasure_robot_control.xbox_node:main',
         ],
     },

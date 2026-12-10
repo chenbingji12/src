@@ -23,9 +23,9 @@ def generate_launch_description():
         output='screen',
     )
 
-    speed_control_node = Node(
+    behavior_tree_node = Node(
         package='treasure_robot_control',
-        executable='speed_control_node',
+        executable='behavior_tree_node',
         output='screen',
     )
 
@@ -33,5 +33,5 @@ def generate_launch_description():
         line_follow_node,
         detect_junction_node,
         scan_node,
-        speed_control_node,
+        behavior_tree_node,
     ])

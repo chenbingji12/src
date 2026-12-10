@@ -23,8 +23,8 @@ class LineFollowNode(Node):
         self.image_sub = self.create_subscription(Image, '/camera/image_raw', self.image_callback, qos)
 
         #向speed_control_node发布速度topic
-        self.publish_v_speed = self.create_publisher(Float32, '/line_follow/v_speed', 10)
-        self.publish_w_speed = self.create_publisher(Float32, '/line_follow/w_speed', 10)
+        self.publish_v_speed = self.create_publisher(Float32, '/line_follow/v_speed', 1)
+        self.publish_w_speed = self.create_publisher(Float32, '/line_follow/w_speed', 1)
 
         #发布调试图像topic
         self.publish_debug_image = self.create_publisher(Image, '/debug_image', qos)

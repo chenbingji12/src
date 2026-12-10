@@ -1,0 +1,4 @@
+bool junction_detected
+float32 distance
+---
+bool completed
